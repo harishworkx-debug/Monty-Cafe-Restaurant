@@ -17,18 +17,35 @@ const CELEBRATION_PARTICLES = [
 ];
 
 export function ChristmasPopup() {
-  const [open, setOpen] = useState(true);
+  const [mounted, setMounted] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  const handleClose = () => {
+    setVisible(false);
+    window.setTimeout(() => setMounted(false), 300);
+  };
 
   useEffect(() => {
-    if (!open) return;
+    const showTimer = window.setTimeout(() => {
+      setMounted(true);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => setVisible(true));
+      });
+    }, 650);
+
+    return () => window.clearTimeout(showTimer);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") handleClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [mounted]);
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   return (
     <div
@@ -39,13 +56,20 @@ export function ChristmasPopup() {
     >
       {/* Festive celebration backdrop with warm radial vignette */}
       <div
-        className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(217,107,39,0.22)_0%,rgba(10,28,21,0.9)_60%,rgba(5,15,11,0.97)_100%)] backdrop-blur-md animate-in fade-in duration-300"
-        onClick={() => setOpen(false)}
+        className={`absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(217,107,39,0.22)_0%,rgba(10,28,21,0.9)_60%,rgba(5,15,11,0.97)_100%)] backdrop-blur-md transition-opacity duration-500 ease-out ${
+          visible ? "opacity-100" : "opacity-0"
+        }`}
+        onClick={handleClose}
         aria-hidden="true"
       />
 
       {/* Celebration fairy lights, bokeh & sparkles */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <div
+        className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-700 ease-out ${
+          visible ? "opacity-100" : "opacity-0"
+        }`}
+        aria-hidden="true"
+      >
         {/* Top fairy lights string */}
         <div className="absolute inset-x-0 top-0 flex justify-around px-4 pt-2 opacity-85">
           {[
@@ -87,12 +111,16 @@ export function ChristmasPopup() {
       </div>
 
       {/* Popup Card — compact so no scrollbar appears */}
-      <div className="relative z-10 w-full max-w-md rounded-2xl border-2 border-[#D96B27]/65 bg-[#FBF3E6] text-[#1C1917] shadow-2xl animate-in fade-in zoom-in-95 duration-300">
+      <div
+        className={`relative z-10 w-full max-w-md rounded-2xl border-2 border-[#D96B27]/65 bg-[#FBF3E6] text-[#1C1917] shadow-2xl transition-all duration-500 ease-out ${
+          visible ? "translate-y-0 scale-100 opacity-100" : "translate-y-6 scale-95 opacity-0"
+        }`}
+      >
         <div className="m-1.5 rounded-xl border border-dashed border-[#D96B27]/50 p-3.5 sm:p-5">
           {/* Close button */}
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={handleClose}
             aria-label="Close Christmas celebration popup"
             className="absolute right-3.5 top-3.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#173D32]/10 text-[#173D32] transition-colors hover:bg-[#173D32] hover:text-white"
           >
@@ -209,7 +237,7 @@ export function ChristmasPopup() {
             </a>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={handleClose}
               className="inline-flex items-center justify-center rounded-xl bg-[#173D32] px-4 py-2 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-[#173D32]/90"
             >
               Explore Cafe
